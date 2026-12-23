@@ -90,44 +90,70 @@ struct ApiClientEndpointTests {
         }
     }
 
-    @Test func fetchMunicipalitiesSendsNoQuery() async throws {
+    // `fetchMunicipalitiesSendsNoQuery` vive en `SearchViewModelTests` (suite
+    // serializada): el stub de la URL exacta sin query colisionaba en paralelo
+    // con los inits de esa VM, que piden la misma URL.
+    @Test func fetchMunicipalitiesSearchSendsSearchAndLimitInOrder() async throws {
         try await withStubSession {
-            let url = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/Listados/Municipios"
-            StubURLProtocol.Registry.set(
-                url: url,
-                stub: StubURLProtocol.Stub(statusCode: 200, body: try FixtureLoader.data("municipalities"))
+            let url = stub(
+                base: Config.apiBaseUrl, path: "/municipalities",
+                query: [
+                    URLQueryItem(name: "search", value: "cordoba"),
+                    URLQueryItem(name: "limit", value: "20"),
+                ],
+                statusCode: 200, body: try FixtureLoader.data("municipalities")
             )
 
-            let result = await ApiClient.fetchMunicipalities()
+            let result = await ApiClient.fetchMunicipalities(search: "cordoba", limit: 20)
 
             #expect(result.successful)
-            #expect(result.data?.count == 2)
-            #expect(result.data?.first?.IDMunicipio == "28065")
+            #expect(result.data?.municipalities.count == 2)
 
             let request = try requestSent(to: url)
-            #expect(request.scheme == "https")
-            #expect(request.host == "sedeaplicaciones.minetur.gob.es")
-            #expect(request.path == "/ServiciosRESTCarburantes/PreciosCarburantes/Listados/Municipios")
-            #expect(request.query == nil)
+            #expect(request.path == "/municipalities")
+            #expect(request.queryItems == [
+                URLQueryItem(name: "search", value: "cordoba"),
+                URLQueryItem(name: "limit", value: "20"),
+            ])
         }
     }
 
-    @Test func fetchServiceStationsByMunicipalitySendsMunicipalityId() async throws {
+    @Test func fetchServiceStationsByLocalitySendsIdPathAndDistance() async throws {
         try await withStubSession {
+            // Id propio (28079) para no colisionar con el stub de 14021 de SearchLocalityMapViewModelTests.
+            let body = Data("""
+            {
+              "municipality": {
+                "municipalityId": "28079", "municipality": "Madrid", "province": "Madrid",
+                "region": "Comunidad de Madrid", "latitude": 40.4168, "longitude": -3.7038,
+                "centroid": {"type": "Point", "coordinates": [-3.7038, 40.4168]}
+              },
+              "geometry": {"type": "Polygon", "coordinates": [[[-3.75, 40.39], [-3.65, 40.44], [-3.75, 40.39]]]},
+              "lastUpdated": "2024-01-15T10:00:00.000+0100",
+              "count": 1,
+              "results": [{"id":"1111","postalCode":"28001","address":"Calle Alcalá 1",\
+            "openingHours":"L-D: 24h","latitude":40.4166,"longitude":-3.7038,"locality":"Madrid",\
+            "signage":"REPSOL","percBioEthanol":"","percMethylEster":"",\
+            "municipalityId":28079,"provinceId":28,"regionId":7,"gasoline95E5Price":1.559}]
+            }
+            """.utf8)
             let url = stub(
-                base: Config.apiBaseUrl, path: "/service-stations",
-                query: [URLQueryItem(name: "municipalityId", value: "28065")],
-                statusCode: 200, body: try FixtureLoader.data("network-stations")
+                base: Config.apiBaseUrl, path: "/municipalities/28079/service-stations",
+                query: [URLQueryItem(name: "distance", value: "15")],
+                statusCode: 200, body: body
             )
 
-            let result = await ApiClient.fetchServiceStationsByMunicipality(municipalityId: "28065")
+            let result = await ApiClient.fetchServiceStationsByLocality(municipalityId: "28079", distance: 15)
 
             #expect(result.successful)
-            #expect(result.data?.count == 2)
+            #expect(result.data?.municipality.municipalityId == "28079")
+            #expect(result.data?.municipality.centroid.coordinates == [-3.7038, 40.4168])
+            #expect(result.data?.results.count == 1)
+            #expect(result.data?.results.first?.id == "1111")
 
             let request = try requestSent(to: url)
-            #expect(request.path == "/service-stations")
-            #expect(request.queryItems == [URLQueryItem(name: "municipalityId", value: "28065")])
+            #expect(request.path == "/municipalities/28079/service-stations")
+            #expect(request.queryItems == [URLQueryItem(name: "distance", value: "15")])
         }
     }
 

@@ -1,42 +1,54 @@
-[
-  {
-    "IDMunicipio": "05019",
-    "IDProvincia": "05",
-    "IDCCAA": "05",
-    "Municipio": "Ávila",
-    "Provincia": "Ávila",
-    "CCAA": "Castilla y León"
-  },
-  {
-    "IDMunicipio": "05042",
-    "IDProvincia": "05",
-    "IDCCAA": "05",
-    "Municipio": "Cebreros",
-    "Provincia": "Ávila",
-    "CCAA": "Castilla y León"
-  },
-  {
-    "IDMunicipio": "15030",
-    "IDProvincia": "15",
-    "IDCCAA": "12",
-    "Municipio": "A Coruña",
-    "Provincia": "A Coruña",
-    "CCAA": "Galicia"
-  },
-  {
-    "IDMunicipio": "23050",
-    "IDProvincia": "23",
-    "IDCCAA": "01",
-    "Municipio": "Jaén",
-    "Provincia": "Jaén",
-    "CCAA": "Andalucía"
-  },
-  {
-    "IDMunicipio": "49022",
-    "IDProvincia": "49",
-    "IDCCAA": "07",
-    "Municipio": "Zamora",
-    "Provincia": "Zamora",
-    "CCAA": "Castilla y León"
-  }
-]
+{
+  "municipalities": [
+    {
+      "municipalityId": "05019",
+      "provinceId": "05",
+      "regionId": "05",
+      "municipality": "Ávila",
+      "province": "Ávila",
+      "region": "Castilla y León",
+      "latitude": 40.6561,
+      "longitude": -4.6817
+    },
+    {
+      "municipalityId": "05042",
+      "provinceId": "05",
+      "regionId": "05",
+      "municipality": "Cebreros",
+      "province": "Ávila",
+      "region": "Castilla y León",
+      "latitude": 40.4563,
+      "longitude": -4.8684
+    },
+    {
+      "municipalityId": "15030",
+      "provinceId": "15",
+      "regionId": "12",
+      "municipality": "A Coruña",
+      "province": "A Coruña",
+      "region": "Galicia",
+      "latitude": 43.36,
+      "longitude": -8.4
+    },
+    {
+      "municipalityId": "23050",
+      "provinceId": "23",
+      "regionId": "01",
+      "municipality": "Jaén",
+      "province": "Jaén",
+      "region": "Andalucía",
+      "latitude": 37.7794,
+      "longitude": -3.5874
+    },
+    {
+      "municipalityId": "49022",
+      "provinceId": "49",
+      "regionId": "07",
+      "municipality": "Zamora",
+      "province": "Zamora",
+      "region": "Castilla y León",
+      "latitude": 41.5086,
+      "longitude": -5.7463
+    }
+  ]
+}

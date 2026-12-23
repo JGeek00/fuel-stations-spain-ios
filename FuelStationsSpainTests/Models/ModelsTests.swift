@@ -109,19 +109,131 @@ import Testing
         #expect(decoded.date == original.date)
     }
 
-    // MARK: - Municipality
+    // MARK: - Municipality / MunicipalitiesResult
 
-    @Test func municipalityDecodesUppercaseKeys() throws {
-        let municipalities = try JSONDecoder().decode([Municipality].self, from: FixtureLoader.data("municipalities"))
-        let madrid = try #require(municipalities.first)
+    @Test func municipalitiesResultDecodesWrapperWithNewFields() throws {
+        let result = try JSONDecoder().decode(MunicipalitiesResult.self, from: FixtureLoader.data("municipalities"))
+        let madrid = try #require(result.municipalities.first)
 
-        #expect(municipalities.count == 2)
-        #expect(madrid.IDMunicipio == "28065")
-        #expect(madrid.IDProvincia == "28")
-        #expect(madrid.IDCCAA == "07")
-        #expect(madrid.Municipio == "Madrid")
-        #expect(madrid.Provincia == "Madrid")
-        #expect(madrid.CCAA == "Comunidad de Madrid")
+        #expect(result.municipalities.count == 2)
+        #expect(madrid.municipalityId == "28065")
+        #expect(madrid.provinceId == "28")
+        #expect(madrid.regionId == "07")
+        #expect(madrid.municipality == "Madrid")
+        #expect(madrid.province == "Madrid")
+        #expect(madrid.region == "Comunidad de Madrid")
+        #expect(madrid.latitude == 40.4168)
+        #expect(madrid.longitude == -3.7038)
+    }
+
+    @Test func municipalitiesResultDecodesNullCoordinates() throws {
+        let json = #"{"municipalities":[{"municipalityId":"99999","provinceId":"99","regionId":"99","municipality":"Sin Coordenadas","province":"Ninguna","region":"Ninguna","latitude":null,"longitude":null}]}"#
+
+        let result = try JSONDecoder().decode(MunicipalitiesResult.self, from: Data(json.utf8))
+        let municipality = try #require(result.municipalities.first)
+
+        #expect(municipality.municipalityId == "99999")
+        #expect(municipality.latitude == nil)
+        #expect(municipality.longitude == nil)
+    }
+
+    private func subtitleMunicipality(province: String?, region: String?) throws -> Municipality {
+        func jsonValue(_ value: String?) -> String {
+            guard let value else { return "null" }
+            return "\"\(value)\""
+        }
+        let json = """
+        {"municipalityId":"99999","provinceId":"99","regionId":"99","municipality":"Municipio",\
+        "province":\(jsonValue(province)),"region":\(jsonValue(region)),"latitude":null,"longitude":null}
+        """
+        return try JSONDecoder().decode(Municipality.self, from: Data(json.utf8))
+    }
+
+    @Test func municipalitySearchTileSubtitleShowsProvinceAndRegion() throws {
+        #expect(try subtitleMunicipality(province: "CÓRDOBA", region: "Andalucia").searchListSubtitle == "Córdoba · Andalucia")
+        #expect(try subtitleMunicipality(province: "SANTA CRUZ DE TENERIFE", region: "Canarias").searchListSubtitle == "Santa Cruz de Tenerife · Canarias")
+        #expect(try subtitleMunicipality(province: "MADRID", region: "Madrid").searchListSubtitle == "Madrid")
+        #expect(try subtitleMunicipality(province: "RIOJA (LA)", region: "Rioja (La)").searchListSubtitle == "Rioja (La)")
+    }
+
+    @Test func municipalitySearchTileSubtitleOmitsMissingParts() throws {
+        #expect(try subtitleMunicipality(province: "TERUEL", region: nil).searchListSubtitle == "Teruel")
+        #expect(try subtitleMunicipality(province: nil, region: "Andalucia").searchListSubtitle == "Andalucia")
+        #expect(try subtitleMunicipality(province: " ", region: "").searchListSubtitle == "")
+        #expect(try subtitleMunicipality(province: nil, region: nil).searchListSubtitle == "")
+    }
+
+    // MARK: - LocalityServiceStationsResult / GeoJsonGeometry
+
+    /// Cuerpo mínimo válido del endpoint de localidad con la geometría dada.
+    private func localityBody(geometryJSON: String) -> Data {
+        let json = """
+        {
+          "municipality": {
+            "municipalityId": "14021", "municipality": "Córdoba", "province": "Córdoba",
+            "region": "Andalucía", "latitude": 37.8797, "longitude": -4.7798,
+            "centroid": {"type": "Point", "coordinates": [-4.7798, 37.8797]}
+          },
+          "geometry": \(geometryJSON),
+          "lastUpdated": "2024-01-15T10:00:00.000+0100",
+          "count": 1,
+          "results": [{"id":"8533","postalCode":"14001","address":"Avenida 1",\
+        "openingHours":"L-D: 24h","latitude":37.8797,"longitude":-4.7798,"locality":"Córdoba",\
+        "signage":"REPSOL","percBioEthanol":"","percMethylEster":"",\
+        "municipalityId":14021,"provinceId":14,"regionId":1,"gasoline95E5Price":1.559}]
+        }
+        """
+        return Data(json.utf8)
+    }
+
+    @Test func localityServiceStationsResultDecodesPolygonAndPreservesCentroidOrder() throws {
+        // Polygon con anillo exterior + hueco: outerRings solo lleva el exterior.
+        let geometryJSON = #"{"type":"Polygon","coordinates":[[[-4.85,37.82],[-4.72,37.82],[-4.72,37.94],[-4.85,37.94],[-4.85,37.82]],[[-4.8,37.85],[-4.75,37.9],[-4.8,37.85]]]}"#
+        let decoded = try JSONDecoder().decode(LocalityServiceStationsResult.self, from: localityBody(geometryJSON: geometryJSON))
+
+        #expect(decoded.municipality.municipalityId == "14021")
+        #expect(decoded.municipality.municipality == "Córdoba")
+        #expect(decoded.municipality.latitude == 37.8797)
+        #expect(decoded.municipality.longitude == -4.7798)
+        // GeoJSON Point: coordinates se conserva tal cual, en orden [lon, lat].
+        #expect(decoded.municipality.centroid.type == "Point")
+        #expect(decoded.municipality.centroid.coordinates == [-4.7798, 37.8797])
+        #expect(decoded.count == 1)
+        #expect(decoded.results.first?.id == "8533")
+
+        guard case .polygon(let rings) = decoded.geometry else {
+            Issue.record("geometry no es .polygon")
+            return
+        }
+        #expect(rings.count == 2)
+        #expect(decoded.geometry.outerRings.count == 1)
+        #expect(decoded.geometry.outerRings.first?.first?.latitude == 37.82)
+        #expect(decoded.geometry.outerRings.first?.first?.longitude == -4.85)
+    }
+
+    @Test func localityServiceStationsResultDecodesMultiPolygonOuterRingsConversion() throws {
+        // Dos polígonos: el primero con hueco, el segundo con un solo anillo.
+        let geometryJSON = #"{"type":"MultiPolygon","coordinates":[[[[-4.85,37.82],[-4.72,37.82],[-4.72,37.94],[-4.85,37.82]],[[-4.8,37.85],[-4.75,37.9],[-4.8,37.85]]],[[[10.0,40.0],[11.0,40.0],[11.0,41.0],[10.0,40.0]]]]}"#
+        let decoded = try JSONDecoder().decode(LocalityServiceStationsResult.self, from: localityBody(geometryJSON: geometryJSON))
+
+        guard case .multiPolygon(let polygons) = decoded.geometry else {
+            Issue.record("geometry no es .multiPolygon")
+            return
+        }
+        #expect(polygons.count == 2)
+
+        // Un anillo exterior por polígono, convertido [lon,lat] -> (lat,lon).
+        let outerRings = decoded.geometry.outerRings
+        #expect(outerRings.count == 2)
+        #expect(outerRings[0].count == 4)
+        #expect(outerRings[0].first?.latitude == 37.82)
+        #expect(outerRings[0].first?.longitude == -4.85)
+        #expect(outerRings[1].first?.latitude == 40.0)
+        #expect(outerRings[1].first?.longitude == 10.0)
+    }
+
+    @Test func geoJsonGeometryEmptyMultiPolygonHasNoOuterRings() {
+        #expect(GeoJsonGeometry.multiPolygon(polygons: []).outerRings.isEmpty)
     }
 
     // MARK: - HistoricPrice + price(for:)

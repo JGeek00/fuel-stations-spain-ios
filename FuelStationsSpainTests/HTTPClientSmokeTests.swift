@@ -16,13 +16,13 @@ import Testing
         HTTPClientSessionProvider.shared.session = StubURLProtocol.session()
         defer { HTTPClientSessionProvider.shared.session = original }
 
-        let result: StatusResponse<[Municipality]> = await httpRequest(url: url)
+        let result: StatusResponse<MunicipalitiesResult> = await httpRequest(url: url)
 
         #expect(result.successful)
         #expect(result.statusCode == 200)
-        #expect(result.data?.count == 2)
-        #expect(result.data?.first?.IDMunicipio == "28065")
-        #expect(result.data?.first?.Municipio == "Madrid")
+        #expect(result.data?.municipalities.count == 2)
+        #expect(result.data?.municipalities.first?.municipalityId == "28065")
+        #expect(result.data?.municipalities.first?.municipality == "Madrid")
         #expect(StubURLProtocol.Registry.requests.filter { $0.url?.absoluteString == url }.count == 1)
     }
 }

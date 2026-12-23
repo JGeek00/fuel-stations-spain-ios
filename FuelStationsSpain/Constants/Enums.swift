@@ -92,11 +92,6 @@ class Enums {
         case methanol
     }
     
-    public enum SearchSortingOptions: String {
-        case groupedProvince
-        case alphabetical
-    }
-    
     public enum ClosedStationsMode: String {
         case showNormally
         case showDimmed

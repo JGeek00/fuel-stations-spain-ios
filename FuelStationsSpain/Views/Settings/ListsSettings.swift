@@ -3,17 +3,11 @@ import SwiftUI
 struct ListsSettings: View {
     
     @SortingValue private var defaultListSorting: Enums.StationsSortingOptions
-    @AppStorage(StorageKeys.showSectionIndexList, store: UserDefaults.shared) private var showSectionIndexList = Defaults.showSectionIndexList
     
     var body: some View {
         List {
             Section {
                 DefaultSortingPicker()
-            }
-            Section {
-                Toggle("Show section index list", isOn: $showSectionIndexList)
-            } footer: {
-                Text("Shows a list of letters at the right of the municipalities list on the search tab that you can use to scroll the list quickly to a specific letter.")
             }
         }
         .navigationTitle("Lists")

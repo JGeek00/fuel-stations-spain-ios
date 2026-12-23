@@ -208,6 +208,7 @@
       }
     },
     "Alphabetically by municipality" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -258,6 +259,7 @@
       }
     },
     "An error occured when loading the municipalities. Try again later." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -273,6 +275,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ocurrió un error al cargar el histórico de precios. Prueba de nuevo más tarde."
+          }
+        }
+      }
+    },
+    "An error occurred when loading the service stations. Try again later." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocurrió un error al cargar las gasolineras. Prueba de nuevo más tarde."
+          }
+        }
+      }
+    },
+    "An error occurred when searching municipalities. Try again later." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocurrió un error al buscar municipios. Prueba de nuevo más tarde."
           }
         }
       }
@@ -697,6 +719,16 @@
         }
       }
     },
+    "Failed to load service stations" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han podido cargar las gasolineras"
+          }
+        }
+      }
+    },
     "Favorite fuel" : {
       "localizations" : {
         "es" : {
@@ -918,6 +950,7 @@
       }
     },
     "Grouped by province" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1147,6 +1180,16 @@
         }
       }
     },
+    "Location not available" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubicación no disponible"
+          }
+        }
+      }
+    },
     "Location unavailable" : {
       "localizations" : {
         "es" : {
@@ -1248,6 +1291,7 @@
       }
     },
     "Municipality" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1667,6 +1711,16 @@
         }
       }
     },
+    "Search a locality" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca una localidad"
+          }
+        }
+      }
+    },
     "Search municipality" : {
       "localizations" : {
         "es" : {
@@ -1687,7 +1741,28 @@
         }
       }
     },
+    "Select a locality" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona una localidad"
+          }
+        }
+      }
+    },
+    "Select a locality to see its service stations on the map." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecciona una localidad para ver sus gasolineras en el mapa."
+          }
+        }
+      }
+    },
     "Select a municipality" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1698,6 +1773,7 @@
       }
     },
     "Select a municipality to see it's service stations." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1818,6 +1894,7 @@
       }
     },
     "Show section index list" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1848,6 +1925,7 @@
       }
     },
     "Shows a list of letters at the right of the municipalities list on the search tab that you can use to scroll the list quickly to a specific letter." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2107,6 +2185,16 @@
         }
       }
     },
+    "This locality has no coordinates available." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta localidad no tiene coordenadas disponibles."
+          }
+        }
+      }
+    },
     "This municipality has no service stations." : {
       "localizations" : {
         "es" : {
@@ -2153,6 +2241,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Propinas"
+          }
+        }
+      }
+    },
+    "Type the name of a locality to see its service stations." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe el nombre de una localidad para ver sus gasolineras."
           }
         }
       }

@@ -32,18 +32,22 @@ class ApiClient {
         return result
     }
     
-    static func fetchMunicipalities() async -> StatusResponse<[Municipality]> {
-        let result: StatusResponse<[Municipality]> = await httpRequest(
-            url: "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/Listados/Municipios"
+    static func fetchMunicipalities(search: String, limit: Int) async -> StatusResponse<MunicipalitiesResult> {
+        let result: StatusResponse<MunicipalitiesResult> = await httpRequest(
+            url: "\(Config.apiBaseUrl)/municipalities",
+            queryParameters: [
+                URLQueryItem(name: "search", value: search),
+                URLQueryItem(name: "limit", value: String(limit))
+            ]
         )
         return result
     }
-    
-    static func fetchServiceStationsByMunicipality(municipalityId: String) async -> StatusResponse<FuelStationsResult> {
-        let result: StatusResponse<FuelStationsResult> = await httpRequest(
-            url: "\(Config.apiBaseUrl)/service-stations",
+
+    static func fetchServiceStationsByLocality(municipalityId: String, distance: Int) async -> StatusResponse<LocalityServiceStationsResult> {
+        let result: StatusResponse<LocalityServiceStationsResult> = await httpRequest(
+            url: "\(Config.apiBaseUrl)/municipalities/\(municipalityId)/service-stations",
             queryParameters: [
-                URLQueryItem(name: "municipalityId", value: municipalityId)
+                URLQueryItem(name: "distance", value: String(distance))
             ]
         )
         return result

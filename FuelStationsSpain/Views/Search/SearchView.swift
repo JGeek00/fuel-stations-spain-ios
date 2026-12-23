@@ -1,36 +1,35 @@
 import SwiftUI
 
 struct SearchView: View {
-    
-    @EnvironmentObject private var locationManager: LocationManager
+
     @EnvironmentObject private var searchViewModel: SearchViewModel
-    
+
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    
-    @SortingValue private var defaultListSorting: Enums.StationsSortingOptions
-        
+
     @State private var columnVisibility = NavigationSplitViewVisibility.all
-        
+
     var body: some View {
         if horizontalSizeClass == .regular {
             NavigationSplitView(columnVisibility: $columnVisibility) {
                 SearchMunicipalitiesList(isSplitView: true)
             } content: {
-                SearchStationsList(isSplitView: true)
+                if let municipality = searchViewModel.selectedMunicipality {
+                    SearchLocalityMapView(municipality: municipality)
+                        .id(municipality)
+                }
+                else {
+                    ContentUnavailableView("Select a locality", systemImage: "map", description: Text("Select a locality to see its service stations on the map."))
+                }
             } detail: {
                 SearchStationDetails(isSplitView: true)
             }
             .navigationSplitViewStyle(.balanced)
-            .onAppear {
-                searchViewModel.location = locationManager.lastLocation
-                searchViewModel.stationsSelectedSorting = defaultListSorting
-            }
         }
         else {
             NavigationStack(path: $searchViewModel.navigationPath) {
                 SearchMunicipalitiesList(isSplitView: false)
                     .navigationDestination(for: Municipality.self) { item in
-                        SearchStationsList(isSplitView: false)
+                        SearchLocalityMapView(municipality: item)
                     }
                     .navigationDestination(for: FuelStation.self) { _ in
                         SearchStationDetails(isSplitView: false)
@@ -38,10 +37,6 @@ struct SearchView: View {
                     .navigationDestination(for: NavigateHowToReachStation.self) { value in
                         HowToReachStation(station: value.station)
                     }
-            }
-            .onAppear {
-                searchViewModel.location = locationManager.lastLocation
-                searchViewModel.stationsSelectedSorting = defaultListSorting
             }
         }
     }
