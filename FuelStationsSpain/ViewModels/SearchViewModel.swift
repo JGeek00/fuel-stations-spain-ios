@@ -2,7 +2,10 @@ import SwiftUI
 
 @MainActor
 class SearchViewModel: ObservableObject {
+    /// Stack de la vista compacta (lista → mapa → estación).
     @Published var navigationPath = NavigationPath()
+    /// Stack del panel derecho en split (mapa → estación pusheada).
+    @Published var detailNavigationPath = NavigationPath()
 
     @Published var filteredMunicipalitiesData: [Municipality]? = nil
     @Published var municipalitiesSearchError: Bool = false

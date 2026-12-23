@@ -4,14 +4,18 @@ import SwiftUI
 
 struct SearchLocalityMapView: View {
     let municipality: Municipality
+    /// En split, la estación se pushea en el stack del panel derecho;
+    /// en compacto, en el stack único de la vista de búsqueda.
+    var isSplitView: Bool = false
 
     @EnvironmentObject private var searchViewModel: SearchViewModel
     @StateObject private var viewModel: SearchLocalityMapViewModel
 
     @AppStorage(StorageKeys.mapStyle, store: UserDefaults.shared) private var mapStyle: Enums.MapStyle = Defaults.mapStyle
 
-    init(municipality: Municipality) {
+    init(municipality: Municipality, isSplitView: Bool = false) {
         self.municipality = municipality
+        self.isSplitView = isSplitView
         _viewModel = StateObject(wrappedValue: SearchLocalityMapViewModel(municipality: municipality))
     }
 
@@ -57,7 +61,12 @@ struct SearchLocalityMapView: View {
                         Annotation(station.signage, coordinate: cluster.coordinate) {
                             LocalStationMarker(station: station) {
                                 searchViewModel.selectedStation = station
-                                searchViewModel.navigationPath.append(station)
+                                if isSplitView {
+                                    searchViewModel.detailNavigationPath.append(station)
+                                }
+                                else {
+                                    searchViewModel.navigationPath.append(station)
+                                }
                             }
                         }
                     }

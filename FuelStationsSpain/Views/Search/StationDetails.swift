@@ -16,21 +16,13 @@ struct SearchStationDetails: View {
     
     @AppStorage(StorageKeys.showStationSummary, store: UserDefaults.shared) private var showStationSummary = Defaults.showStationSummary
     
-    @State private var navigationPath = NavigationPath()
     @State private var lookAroundScene: MKLookAroundScene? = nil
-        
+
+    // Sin stack propio: esta vista siempre se pushea en el stack que la
+    // contiene (compacto o panel derecho del split); los destinos extra
+    // se apilan en ese mismo path según `isSplitView`.
     var body: some View {
-        if isSplitView == true {
-            NavigationStack(path: $navigationPath) {
-                Content()
-            }
-            .navigationDestination(for: NavigateHowToReachStation.self) { value in
-                HowToReachStation(station: value.station)
-            }
-        }
-        else {
-            Content()
-        }
+        Content()
     }
     
     @ViewBuilder private func Content() -> some View {
@@ -76,7 +68,7 @@ struct SearchStationDetails: View {
                         
                         StationDetailsMapItem(station: station, lookAroundScene: lookAroundScene) {
                             if isSplitView == true {
-                                navigationPath.append(NavigateHowToReachStation(station: station))
+                                searchViewModel.detailNavigationPath.append(NavigateHowToReachStation(station: station))
                             }
                             else {
                                 searchViewModel.navigationPath.append(NavigateHowToReachStation(station: station))
